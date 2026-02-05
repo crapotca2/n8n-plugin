@@ -1,0 +1,112 @@
+{
+  "name": "n8n",
+  "version": "1.0.0",
+  "description": "Build, validate, and deploy production-ready n8n workflows with AI assistance",
+  "category": "automation",
+  "author": {
+    "name": "Based on work by Romuald Czlonkowski",
+    "url": "https://github.com/czlonkowski"
+  },
+  "repository": "https://github.com/czlonkowski/n8n-skills",
+  "license": "MIT",
+  "keywords": [
+    "n8n",
+    "workflow",
+    "automation",
+    "mcp",
+    "integration"
+  ],
+  "subagent": {
+    "model": "claude-sonnet-4-20250514",
+    "mcp_path": "subagent/.mcp.json",
+    "instructions": "subagent/CLAUDE.md"
+  },
+  "commands": [
+    {
+      "name": "build",
+      "description": "Interactive workflow builder with validation",
+      "file": "commands/build.md"
+    },
+    {
+      "name": "validate",
+      "description": "Validate an existing workflow",
+      "file": "commands/validate.md"
+    },
+    {
+      "name": "templates",
+      "description": "Search workflow templates by use case",
+      "file": "commands/templates.md"
+    },
+    {
+      "name": "debug",
+      "description": "Debug workflow errors with AI assistance",
+      "file": "commands/debug.md"
+    },
+    {
+      "name": "deploy",
+      "description": "Deploy workflow with safety checks",
+      "file": "commands/deploy.md"
+    }
+  ],
+  "skills": [
+    {
+      "name": "n8n-mcp-tools-expert",
+      "description": "Expert guide for using n8n-mcp MCP tools effectively",
+      "path": "skills/n8n-mcp-tools-expert"
+    },
+    {
+      "name": "n8n-expression-syntax",
+      "description": "Correct n8n expression syntax and patterns",
+      "path": "skills/n8n-expression-syntax"
+    },
+    {
+      "name": "n8n-workflow-patterns",
+      "description": "5 proven architectural patterns for workflows",
+      "path": "skills/n8n-workflow-patterns"
+    },
+    {
+      "name": "n8n-validation-expert",
+      "description": "Interpret validation errors and guide fixing",
+      "path": "skills/n8n-validation-expert"
+    },
+    {
+      "name": "n8n-node-configuration",
+      "description": "Operation-aware node configuration guidance",
+      "path": "skills/n8n-node-configuration"
+    },
+    {
+      "name": "n8n-code-javascript",
+      "description": "Write effective JavaScript in Code nodes",
+      "path": "skills/n8n-code-javascript"
+    },
+    {
+      "name": "n8n-code-python",
+      "description": "Write Python in Code nodes with limitations awareness",
+      "path": "skills/n8n-code-python"
+    }
+  ],
+  "agents": {
+    "enabled": true,
+    "path": "agents/",
+    "list": [
+      "00-orchestrator",
+      "01-discovery",
+      "02-architect",
+      "03-builder",
+      "04-validator",
+      "05-edge-case-hunter",
+      "06-integration-tester",
+      "07-recovery",
+      "08-prompt-designer"
+    ]
+  },
+  "triggers": [
+    "n8n workflow",
+    "build workflow",
+    "create automation",
+    "workflow automation",
+    "n8n integration",
+    "validate workflow",
+    "webhook workflow"
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blueprint.schema.json",
+  "title": "Workflow Blueprint",
+  "description": "Schema for the output of Architect Agent",
+  "type": "object",
+  "required": ["version", "pattern", "metadata", "nodes", "connections"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "pattern": {
+      "type": "string",
+      "enum": [
+        "webhook_processing",
+        "http_api_integration",
+        "database_sync",
+        "ai_agent",
+        "scheduled_report",
+        "event_driven_pipeline"
+      ]
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["name", "description", "estimatedNodes", "complexity"],
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "estimatedNodes": { "type": "integer" },
+        "complexity": {
+          "type": "string",
+          "enum": ["simple", "medium", "complex"]
+        },
+        "estimatedBuildTime": { "type": "string" }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "order", "type", "name", "purpose", "configuration"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^node-[0-9]{3}$"
+          },
+          "order": { "type": "integer" },
+          "type": {
+            "type": "string",
+            "description": "n8n node type (e.g., n8n-nodes-base.webhook)"
+          },
+          "typeVersion": {
+            "type": "number",
+            "description": "Node type version"
+          },
+          "name": { "type": "string" },
+          "purpose": { "type": "string" },
+          "configuration": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "outputFields": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "branches": {
+            "type": "object",
+            "description": "For IF/Switch nodes, maps branch names to target node IDs",
+            "additionalProperties": { "type": "string" }
+          },
+          "credentials": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "connections": {
+      "type": "object",
+      "description": "n8n connection format: sourceNodeId -> outputs",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "main": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["node", "type", "index"],
+                "properties": {
+                  "node": { "type": "string" },
+                  "type": { "type": "string" },
+                  "index": { "type": "integer" }
+                }
+              }
+            }
+          },
+          "ai_tool": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["node", "type", "index"],
+                "properties": {
+                  "node": { "type": "string" },
+                  "type": { "type": "string" },
+                  "index": { "type": "integer" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "dataFlow": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "fields"],
+        "properties": {
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "fields": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "condition": { "type": "string" }
+        }
+      }
+    },
+    "credentialsRequired": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "name", "usedBy"],
+        "properties": {
+          "type": { "type": "string" },
+          "name": { "type": "string" },
+          "usedBy": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "estimatedBuildOrder": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Optimal order for building nodes"
+    },
+    "riskAreas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["nodeId", "risk"],
+        "properties": {
+          "nodeId": { "type": "string" },
+          "risk": { "type": "string" },
+          "mitigation": { "type": "string" }
+        }
+      }
+    }
+  }
+}

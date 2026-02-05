@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "risk-assessment.schema.json",
+  "title": "Risk Assessment",
+  "description": "Schema for Edge Case Hunter risk analysis output",
+  "type": "object",
+  "required": ["scanId", "timestamp", "blueprintId", "summary", "risks"],
+  "properties": {
+    "scanId": {
+      "type": "string",
+      "pattern": "^scan-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "blueprintId": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "object",
+      "required": ["totalRisks", "critical", "high", "medium", "low", "severityScore"],
+      "properties": {
+        "totalRisks": { "type": "integer" },
+        "critical": { "type": "integer" },
+        "high": { "type": "integer" },
+        "medium": { "type": "integer" },
+        "low": { "type": "integer" },
+        "severityScore": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Overall severity (0 = no risks, 100 = critical)"
+        }
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "gotchaId", "category", "impact", "description"],
+        "properties": {
+          "id": { "type": "string" },
+          "gotchaId": {
+            "type": "string",
+            "description": "Reference to known gotcha database"
+          },
+          "nodeId": { "type": "string" },
+          "nodeName": { "type": "string" },
+          "category": {
+            "type": "string",
+            "enum": [
+              "webhook_data_access",
+              "expression_syntax",
+              "operator_structure",
+              "node_type_format",
+              "data_handling",
+              "ai_connections",
+              "connection_structure",
+              "credentials",
+              "performance",
+              "security"
+            ]
+          },
+          "impact": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low"]
+          },
+          "description": { "type": "string" },
+          "location": { "type": "string" },
+          "currentValue": { "type": "string" },
+          "suggestedFix": { "type": "string" },
+          "autoFixable": { "type": "boolean" }
+        }
+      }
+    },
+    "testCases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "priority"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "priority": {
+            "type": "string",
+            "enum": ["P0", "P1", "P2", "P3"]
+          },
+          "input": { "type": "object" },
+          "expectedOutput": { "type": "object" },
+          "expectedBehavior": { "type": "string" }
+        }
+      }
+    },
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["priority", "action"],
+        "properties": {
+          "priority": { "type": "integer", "minimum": 1 },
+          "action": { "type": "string" },
+          "effort": {
+            "type": "string",
+            "enum": ["low", "medium", "high"]
+          },
+          "impact": {
+            "type": "string",
+            "enum": ["low", "medium", "high"]
+          }
+        }
+      }
+    }
+  }
+}

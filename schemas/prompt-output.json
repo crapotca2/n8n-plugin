@@ -1,0 +1,142 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "prompt-output.json",
+  "title": "Prompt Designer Output Schema",
+  "description": "Schema per l'output prodotto dal Prompt Designer Agent",
+  "type": "object",
+  "required": ["systemPrompt", "outputFormat"],
+  "properties": {
+    "systemPrompt": {
+      "type": "string",
+      "description": "Il prompt completo da inserire nel nodo AI",
+      "minLength": 100,
+      "examples": [
+        "Sei un assistente di supporto clienti professionale...",
+        "Sei un analista di lead qualification specializzato in B2B..."
+      ]
+    },
+    "outputFormat": {
+      "type": "object",
+      "description": "Specifica del formato output atteso dall'AI",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Tipo di output",
+          "enum": ["json", "text"]
+        },
+        "schema": {
+          "type": "object",
+          "description": "Schema JSON se type=json",
+          "additionalProperties": true
+        },
+        "example": {
+          "type": "object",
+          "description": "Esempio di output valido",
+          "additionalProperties": true
+        },
+        "maxLength": {
+          "type": "integer",
+          "description": "Lunghezza massima in caratteri"
+        },
+        "language": {
+          "type": "string",
+          "description": "Lingua dell'output",
+          "default": "italiano"
+        }
+      }
+    },
+    "toolGuidelines": {
+      "type": "array",
+      "description": "Istruzioni su quando e come usare ogni tool",
+      "items": {
+        "type": "string"
+      },
+      "examples": [
+        ["Usa search_kb PRIMA di ogni risposta", "Mai inventare informazioni non presenti nella KB"]
+      ]
+    },
+    "edgeCaseHandling": {
+      "type": "array",
+      "description": "Come gestire casi particolari",
+      "items": {
+        "type": "string"
+      },
+      "examples": [
+        ["KB vuota → Ammetti di non sapere, offri ticket", "Cliente arrabbiato → Empatia prima, soluzione dopo"]
+      ]
+    },
+    "validationChecklist": {
+      "type": "array",
+      "description": "Checklist per validare che l'output sia corretto",
+      "items": {
+        "type": "string"
+      },
+      "examples": [
+        ["Output e JSON valido", "Tutti i campi required presenti", "Nessun markdown o simboli"]
+      ]
+    },
+    "promptMetadata": {
+      "type": "object",
+      "description": "Metadati sul prompt generato",
+      "properties": {
+        "version": {
+          "type": "string",
+          "description": "Versione del prompt",
+          "default": "1.0"
+        },
+        "generatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp di generazione"
+        },
+        "templateUsed": {
+          "type": "string",
+          "description": "Template base utilizzato",
+          "enum": ["json_output", "text_output", "custom"]
+        },
+        "tokenEstimate": {
+          "type": "integer",
+          "description": "Stima dei token del prompt"
+        },
+        "complexity": {
+          "type": "string",
+          "description": "Complessita del prompt",
+          "enum": ["simple", "medium", "complex"]
+        }
+      }
+    },
+    "testCases": {
+      "type": "array",
+      "description": "Casi di test suggeriti per validare il prompt",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nome del test case"
+          },
+          "input": {
+            "type": "string",
+            "description": "Input di test"
+          },
+          "expectedBehavior": {
+            "type": "string",
+            "description": "Comportamento atteso"
+          },
+          "validationRule": {
+            "type": "string",
+            "description": "Regola per validare l'output"
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "description": "Avvertimenti o note importanti",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

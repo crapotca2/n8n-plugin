@@ -1,0 +1,186 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "prompt-request.json",
+  "title": "Prompt Designer Request Schema",
+  "description": "Schema per le richieste al Prompt Designer Agent",
+  "type": "object",
+  "required": ["workflowContext", "aiNodeConfig", "outputRequirements"],
+  "properties": {
+    "workflowContext": {
+      "type": "object",
+      "description": "Contesto del workflow in cui si trova il nodo AI",
+      "required": ["name", "purpose"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Nome del workflow",
+          "examples": ["Customer Support Bot", "Lead Processing Workflow"]
+        },
+        "trigger": {
+          "type": "string",
+          "description": "Tipo di trigger del workflow",
+          "enum": ["webhook", "schedule", "manual", "event"],
+          "default": "webhook"
+        },
+        "purpose": {
+          "type": "string",
+          "description": "Scopo principale del workflow in una frase",
+          "examples": ["Rispondere alle domande dei clienti", "Qualificare e arricchire lead"]
+        },
+        "industry": {
+          "type": "string",
+          "description": "Settore di riferimento (opzionale)",
+          "examples": ["ecommerce", "saas", "finance", "healthcare"]
+        }
+      }
+    },
+    "aiNodeConfig": {
+      "type": "object",
+      "description": "Configurazione del nodo AI per cui creare il prompt",
+      "required": ["nodeType"],
+      "properties": {
+        "nodeType": {
+          "type": "string",
+          "description": "Tipo del nodo n8n",
+          "examples": [
+            "@n8n/n8n-nodes-langchain.agent",
+            "@n8n/n8n-nodes-langchain.chainLlm",
+            "@n8n/n8n-nodes-langchain.openAi"
+          ]
+        },
+        "nodeName": {
+          "type": "string",
+          "description": "Nome del nodo nel workflow",
+          "examples": ["AI Agent", "Lead Qualifier", "Customer Assistant"]
+        },
+        "tools": {
+          "type": "array",
+          "description": "Lista dei tool disponibili per l'agent",
+          "items": {
+            "type": "object",
+            "required": ["name", "description"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Nome identificativo del tool"
+              },
+              "description": {
+                "type": "string",
+                "description": "Descrizione di cosa fa il tool"
+              },
+              "inputSchema": {
+                "type": "object",
+                "description": "Schema degli input accettati dal tool (opzionale)"
+              },
+              "outputSchema": {
+                "type": "object",
+                "description": "Schema dell'output prodotto dal tool (opzionale)"
+              }
+            }
+          },
+          "default": []
+        },
+        "memory": {
+          "type": "boolean",
+          "description": "Se il nodo ha memoria conversazionale",
+          "default": false
+        },
+        "modelProvider": {
+          "type": "string",
+          "description": "Provider del modello LLM",
+          "enum": ["openai", "anthropic", "google", "ollama", "azure"],
+          "default": "openai"
+        },
+        "modelName": {
+          "type": "string",
+          "description": "Nome specifico del modello",
+          "examples": ["gpt-4", "gpt-3.5-turbo", "claude-3-opus", "gemini-pro"]
+        }
+      }
+    },
+    "outputRequirements": {
+      "type": "object",
+      "description": "Requisiti per l'output che l'AI deve produrre",
+      "required": ["target", "format"],
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Chi consumera l'output",
+          "enum": ["n8n_node", "human"],
+          "default": "human"
+        },
+        "nextNode": {
+          "type": "string",
+          "description": "Nome o tipo del nodo successivo (se target=n8n_node)",
+          "examples": ["Slack", "HTTP Request", "Google Sheets", "Email"]
+        },
+        "format": {
+          "type": "string",
+          "description": "Formato dell'output richiesto",
+          "enum": ["json", "text"],
+          "default": "text"
+        },
+        "schema": {
+          "type": "object",
+          "description": "Schema JSON dell'output atteso (se format=json)",
+          "additionalProperties": true
+        },
+        "language": {
+          "type": "string",
+          "description": "Lingua dell'output",
+          "default": "italiano",
+          "examples": ["italiano", "english", "spanish", "french"]
+        },
+        "tone": {
+          "type": "string",
+          "description": "Tono della comunicazione",
+          "enum": ["formal", "informal", "technical", "friendly", "neutral"],
+          "default": "neutral"
+        },
+        "maxLength": {
+          "type": "integer",
+          "description": "Lunghezza massima dell'output in caratteri",
+          "minimum": 50,
+          "maximum": 10000
+        }
+      }
+    },
+    "additionalContext": {
+      "type": "object",
+      "description": "Contesto aggiuntivo opzionale",
+      "properties": {
+        "examples": {
+          "type": "array",
+          "description": "Esempi di input/output desiderati",
+          "items": {
+            "type": "object",
+            "properties": {
+              "input": { "type": "string" },
+              "expectedOutput": { "type": "string" }
+            }
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "description": "Vincoli o limitazioni specifiche",
+          "items": { "type": "string" }
+        },
+        "edgeCases": {
+          "type": "array",
+          "description": "Edge cases noti da gestire",
+          "items": {
+            "type": "object",
+            "properties": {
+              "case": { "type": "string" },
+              "handling": { "type": "string" }
+            }
+          }
+        },
+        "domainKnowledge": {
+          "type": "string",
+          "description": "Conoscenza di dominio specifica da includere"
+        }
+      }
+    }
+  }
+}

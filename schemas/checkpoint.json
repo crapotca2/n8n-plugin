@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "checkpoint.schema.json",
+  "title": "Recovery Checkpoint",
+  "description": "Schema for Recovery Agent checkpoints",
+  "type": "object",
+  "required": ["id", "type", "timestamp", "sessionId", "context", "workflow", "state", "metadata"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^cp-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3}$",
+      "description": "Unique checkpoint ID (cp-YYYY-MM-DD-NNN)"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "WORKFLOW_CREATED",
+        "NODE_COMPLETE",
+        "VALIDATION_PASSED",
+        "PRE_RISKY_OPERATION",
+        "TEST_COMPLETE",
+        "MANUAL"
+      ]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sessionId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "context": {
+      "type": "object",
+      "required": ["phase"],
+      "properties": {
+        "phase": {
+          "type": "string",
+          "enum": ["discovery", "design", "build", "test", "deploy"]
+        },
+        "nodeIndex": { "type": "integer" },
+        "totalNodes": { "type": "integer" },
+        "operation": { "type": "string" }
+      }
+    },
+    "workflow": {
+      "type": "object",
+      "required": ["id", "name", "snapshot"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "snapshot": {
+          "type": "object",
+          "required": ["nodes", "connections"],
+          "properties": {
+            "nodes": {
+              "type": "array",
+              "items": { "type": "object" }
+            },
+            "connections": { "type": "object" },
+            "settings": { "type": "object" }
+          }
+        }
+      }
+    },
+    "state": {
+      "type": "object",
+      "required": ["completedNodes", "pendingNodes"],
+      "properties": {
+        "completedNodes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "pendingNodes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "currentNode": { "type": "string" },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nodeId": { "type": "string" },
+              "error": { "type": "string" },
+              "timestamp": { "type": "string" }
+            }
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["agentVersion", "triggerEvent"],
+      "properties": {
+        "agentVersion": { "type": "string" },
+        "triggerEvent": { "type": "string" },
+        "versionId": { "type": "integer" },
+        "checksum": { "type": "string" },
+        "checksumValid": { "type": "boolean" },
+        "parentCheckpoint": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "test-report.schema.json",
+  "title": "Integration Test Report",
+  "description": "Schema for Integration Tester output",
+  "type": "object",
+  "required": ["reportId", "timestamp", "workflowId", "summary", "tests", "verdict"],
+  "properties": {
+    "reportId": {
+      "type": "string",
+      "pattern": "^test-report-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "workflowId": {
+      "type": "string"
+    },
+    "workflowName": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "object",
+      "required": ["totalTests", "passed", "failed", "duration", "verdict"],
+      "properties": {
+        "totalTests": { "type": "integer" },
+        "passed": { "type": "integer" },
+        "failed": { "type": "integer" },
+        "skipped": { "type": "integer" },
+        "duration": {
+          "type": "integer",
+          "description": "Total duration in milliseconds"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": ["PASS", "CONDITIONAL_PASS", "FAIL"]
+        }
+      }
+    },
+    "tests": {
+      "type": "object",
+      "properties": {
+        "smoke": {
+          "type": "object",
+          "required": ["passed"],
+          "properties": {
+            "passed": { "type": "boolean" },
+            "duration": { "type": "integer" },
+            "executionId": { "type": "string" },
+            "error": { "type": "string" }
+          }
+        },
+        "happyPath": {
+          "type": "object",
+          "required": ["passed"],
+          "properties": {
+            "passed": { "type": "boolean" },
+            "duration": { "type": "integer" },
+            "details": {
+              "type": "object",
+              "properties": {
+                "input": { "type": "object" },
+                "output": { "type": "object" }
+              }
+            }
+          }
+        },
+        "dataFlow": {
+          "type": "object",
+          "required": ["passed"],
+          "properties": {
+            "passed": { "type": "boolean" },
+            "connections": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "from": { "type": "string" },
+                  "to": { "type": "string" },
+                  "passed": { "type": "boolean" },
+                  "issue": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "branches": {
+          "type": "object",
+          "required": ["passed"],
+          "properties": {
+            "passed": { "type": "boolean" },
+            "details": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "node": { "type": "string" },
+                  "branch": { "type": "string" },
+                  "passed": { "type": "boolean" },
+                  "issue": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "errorPath": {
+          "type": "object",
+          "required": ["passed"],
+          "properties": {
+            "passed": { "type": "boolean" },
+            "scenarios": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "passed": { "type": "boolean" },
+                  "behavior": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "performance": {
+          "type": "object",
+          "required": ["passed"],
+          "properties": {
+            "passed": { "type": "boolean" },
+            "metrics": {
+              "type": "object",
+              "properties": {
+                "avgTime": { "type": "integer" },
+                "maxTime": { "type": "integer" },
+                "minTime": { "type": "integer" },
+                "threshold": { "type": "integer" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["test", "issue", "severity"],
+        "properties": {
+          "test": { "type": "string" },
+          "issue": { "type": "string" },
+          "severity": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low"]
+          },
+          "recommendation": { "type": "string" }
+        }
+      }
+    },
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["priority", "action"],
+        "properties": {
+          "priority": { "type": "integer" },
+          "action": { "type": "string" },
+          "impact": { "type": "string" }
+        }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "required": ["canDeploy"],
+      "properties": {
+        "canDeploy": { "type": "boolean" },
+        "conditions": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "riskLevel": {
+          "type": "string",
+          "enum": ["none", "low", "medium", "high", "critical"]
+        },
+        "reason": { "type": "string" }
+      }
+    }
+  }
+}

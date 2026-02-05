@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "requirements.schema.json",
+  "title": "Requirements Document",
+  "description": "Schema for the output of Discovery Agent",
+  "type": "object",
+  "required": ["version", "timestamp", "confidenceScore", "trigger", "input", "output"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "confidenceScore": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Overall confidence in requirements understanding (target >= 90)"
+    },
+    "trigger": {
+      "type": "object",
+      "required": ["type", "confidence"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["webhook", "schedule", "manual", "event", "chat"]
+        },
+        "details": {
+          "type": "object",
+          "properties": {
+            "method": { "type": "string", "enum": ["GET", "POST", "PUT", "DELETE"] },
+            "path": { "type": "string" },
+            "authentication": { "type": "string" },
+            "schedule": { "type": "string", "description": "Cron expression" }
+          }
+        },
+        "confidence": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "input": {
+      "type": "object",
+      "required": ["format", "confidence"],
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": ["JSON", "XML", "form", "text", "binary"]
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "type", "required"],
+            "properties": {
+              "name": { "type": "string" },
+              "type": { "type": "string", "enum": ["string", "number", "boolean", "array", "object"] },
+              "required": { "type": "boolean" },
+              "description": { "type": "string" }
+            }
+          }
+        },
+        "example": { "type": "object" },
+        "confidence": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "transformations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["step", "description", "type"],
+        "properties": {
+          "step": { "type": "integer" },
+          "description": { "type": "string" },
+          "type": {
+            "type": "string",
+            "enum": ["validation", "mapping", "filtering", "aggregation", "api_call", "code", "condition"]
+          },
+          "service": { "type": "string" },
+          "details": { "type": "object" }
+        }
+      }
+    },
+    "externalServices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "purpose"],
+        "properties": {
+          "name": { "type": "string" },
+          "purpose": { "type": "string" },
+          "credentials": { "type": "string" },
+          "rateLimit": { "type": "string" }
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "required": ["destination", "confidence"],
+      "properties": {
+        "destination": { "type": "string" },
+        "format": { "type": "string" },
+        "channel": { "type": "string" },
+        "confidence": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "errorHandling": {
+      "type": "object",
+      "properties": {
+        "strategy": {
+          "type": "string",
+          "enum": ["ignore", "retry", "notify", "retry_then_notify", "fail_fast"]
+        },
+        "maxRetries": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "notifyChannel": { "type": "string" },
+        "confidence": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "edgeCases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["case", "handling"],
+        "properties": {
+          "case": { "type": "string" },
+          "handling": { "type": "string" }
+        }
+      }
+    },
+    "performance": {
+      "type": "object",
+      "properties": {
+        "expectedVolume": { "type": "string" },
+        "maxLatency": { "type": "string" },
+        "confidence": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "security": {
+      "type": "object",
+      "properties": {
+        "sensitiveData": { "type": "boolean" },
+        "authentication": { "type": "string" },
+        "encryption": { "type": "boolean" }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}
